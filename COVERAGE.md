@@ -1,0 +1,65 @@
+# Coverage checklist
+
+Every capability in `blood-vs-hermes.md` and every item in
+`agentic-gaps-and-solutions.md`, mapped to the app, to a Blood engine, or deferred
+with the reason. Written 2026-12-30 (America/Chicago).
+
+Legend: **In app** — a pane/control does it; **Blood backend** — a Blood engine does
+it and the app exposes it; **Deferred** — not built here, reason given.
+
+## Hermes capabilities (blood-vs-hermes.md comparison)
+
+| Hermes capability | Where it lives here | Status |
+|---|---|---|
+| Agent loop | trail `chat` / `session` / `guard` / `budget`; Chat + Runs panes | In app + Blood backend |
+| Audit / replay | trail hash-chained JSONL, `verify`, `replay`, `console`; Runs detail + Board | In app + Blood backend |
+| Tools (40+ in Hermes) | trail: 8 tools (echo, count, upper, read_file, write_file, list, search, fetch) with schema hashes; Tools pane | Blood backend (narrower set) |
+| Channels | macOS chat + CLI reachable; Channels pane shows the map | In app; Telegram/Discord/Slack/WhatsApp/Signal/Email **Deferred** — no Blood inbound gateway |
+| Memory | trail session facts JSONL, `--continue`, context trim; Memory + Sessions panes | In app + Blood backend |
+| Skills | no Blood skills loader yet | **Deferred** — no skills runtime in the Blood stack |
+| Scheduling | blood-jobs Worker cron `*/15`, `/schedules`; Schedules pane | In app + Blood backend |
+| Subagents | trail `spawn` child loop, parent records child hash; Subagents pane | In app + Blood backend |
+| Model routing / fallbacks | local Ollama list + ordered fallback in the model arg (`m1,m2`); Models pane | In app + Blood backend |
+| Guards / approvals | trail `guard` policy, deny-by-default, `approval` record with `schema_hash`; Approvals pane | In app + Blood backend |
+| Terminal backends | local process via trail/cascade; SSH via a cascade step | Blood backend; Docker/Modal/Daytona/Vercel **Deferred** — no container backend in Blood |
+| MCP | blood-mcp server exists; MCP client tool not in trail | MCP client **Deferred** — trail has no MCP client tool |
+| Eval | assay scoring, journal grading, ligand citation check; Evals pane | In app + Blood backend |
+| UI | this macOS app, trail console HTML, gated web console | In app |
+| Portability | static Blood binaries, no runtime deps | Blood backend |
+| Web side | blood-jobs Worker + gated consoles; Board pane reads runs | In app + Blood backend |
+
+BH1–BH8 from `blood-vs-hermes.md` — all shipped earlier and surfaced here:
+BH1 console (Runs → Export console HTML), BH2 memory (Chat/Sessions/Memory),
+BH3 guards (Approvals), BH4 task + schedule (Tasks/Schedules), BH5 routing (Models),
+BH6 subagents (Subagents), BH7 web console (Board), BH8 tools (Tools).
+
+## agentic-gaps-and-solutions.md — Hermes gaps H1–H9
+
+| # | Gap | Here | Status |
+|---|---|---|---|
+| H1 | Remembered "Always" approval survives a tool schema change | Approvals pane builds a deny-by-default policy pinned to each tool's `schema_hash`; a changed schema does not match the grant | **In app** (trail `guard`) |
+| H2 | Gateway turn can hang silently | cascade per-step timeout records `timeout`; trail `resume` continues from the last verified step; Runs → Resume | **Blood backend** (heartbeat watchdog **Deferred** — no long-lived gateway in this stack) |
+| H3 | Transient provider failure looks like a real failure at exit code | not modelled in the app | **Deferred** — exit-code mapping is in Hermes' CLI, not exposed by trail |
+| H4 | Single-key endpoint never backs off on 429 | not modelled | **Deferred** — provider retry lives in the model client, not in the app |
+| H5 | Background compaction can lose a summary | trail session context trim keeps last 24 per prompt / 200 on disk; Memory pane edits facts | **Blood backend** (no background compaction to lose) |
+| H6 | Routine notifications good-news-only | Schedules pane shows enabled state and cadence from blood-jobs | **Blood backend** (failed-run tray card not built) |
+| H7 | Profile refresh deletes another account's shared login | no accounts or OAuth in this stack | **Not applicable** |
+| H8 | In-process guards are not boundaries | design keeps approvals journaled and the backend local; boundary stays the OS | **By design** |
+| H9 | Shared-gateway eval has no unified driver | assay is the single eval driver the Evals pane calls | **Blood backend** |
+
+## agentic-gaps-and-solutions.md — struggles B1–B5 and the Blood solutions
+
+| # | Struggle | Smallest Blood piece | App surface | Status |
+|---|---|---|---|---|
+| B1 | Prompt injection / stale tool authority | trail `guard`: policy file, `schema_hash` in `approval` record; mismatch forces re-approval | Approvals pane; Approvals test counter in sidebar | **In app** |
+| B2 | Long-horizon reliability, silent hangs | cascade step timeout + `trail resume` from verified journal | Tasks pane; Runs → Resume | **In app** |
+| B3 | Cost and runaway loops | trail `--budget` (blast BPE tokenizer); `budget_exceeded` record | Runs → Budget switch / token count per step | **In app** |
+| B4 | Non-determinism, evaluation, trust | assay scoring + journal grading + ligand `[path:line]` citation check | Evals pane | **In app** |
+| B5 | Observability, memory/forgetting | trail console HTML, chain verdict, Board upload; memory facts file | Runs detail, Export console, Board, Memory | **In app** |
+
+## Deliberately not in the app
+
+- No embedded LLM, no ML framework, no keys: every model call goes to local Ollama.
+- No in-process scheduler: cron stays on the blood-jobs Worker.
+- No container sandbox: local process (and SSH via a cascade step) is the boundary.
+- No Telegram/Discord/Slack/WhatsApp/Signal/Email gateway: no Blood inbound handler.

@@ -1,0 +1,3 @@
+{"id":"c1","mode":"exact","expected":"5","actual":"5"}
+{"id":"c2","mode":"contains","expected":"5","actual":"the answer is 5"}
+{"id":"c3","mode":"prefix","expected":"The","actual":"the answer"}

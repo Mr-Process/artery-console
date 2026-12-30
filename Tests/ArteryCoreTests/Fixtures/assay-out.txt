@@ -1,0 +1,5 @@
+PASS c1 (exact)
+PASS c2 (contains)
+FAIL c3 (prefix)
+total 3 passed 2 failed 1 rate 66%
+{"total":3,"passed":2,"failed":1,"pass_rate_percent":66,"results":[{"id":"c1","mode":"exact","passed":true,"expected":"5","actual":"5"},{"id":"c2","mode":"contains","passed":true,"expected":"5","actual":"the answer is 5"},{"id":"c3","mode":"prefix","passed":false,"expected":"The","actual":"the answer"}]}

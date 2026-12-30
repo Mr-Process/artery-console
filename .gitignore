@@ -1,0 +1,6 @@
+.build/
+dist/
+.DS_Store
+*.xctest
+jon_session_memory.txt
+session_memory.txt
