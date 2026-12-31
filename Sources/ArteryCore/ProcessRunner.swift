@@ -81,6 +81,7 @@ public enum ProcessRunner {
     public static func run(executable: String, arguments: [String],
                            workingDirectory: URL? = nil,
                            environment: [String: String] = [:],
+                           stdin: String? = nil,
                            timeout: TimeInterval = 120) async -> ProcessResult {
         guard FileManager.default.isExecutableFile(atPath: executable) else {
             return ProcessResult(exitCode: 127, stdout: "", stderr: "not executable: \(executable)", duration: 0)
@@ -101,11 +102,21 @@ public enum ProcessRunner {
                 let err = Pipe()
                 p.standardOutput = out
                 p.standardError = err
+                var inputPipe: Pipe?
+                if stdin != nil {
+                    let pipe = Pipe()
+                    p.standardInput = pipe
+                    inputPipe = pipe
+                }
                 do {
                     try p.run()
                 } catch {
                     cont.resume(returning: ProcessResult(exitCode: 126, stdout: "", stderr: error.localizedDescription, duration: 0))
                     return
+                }
+                if let inputPipe, let stdin {
+                    inputPipe.fileHandleForWriting.write(Data(stdin.utf8))
+                    try? inputPipe.fileHandleForWriting.close()
                 }
                 var outData = Data()
                 var errData = Data()

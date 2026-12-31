@@ -463,14 +463,54 @@ public struct ChannelsView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PaneHeader("Channels", "What the Blood stack can reach today, and what is not wired yet.", palette: p)
+            PaneHeader("Channels", "A local webhook bridge feeds trail; each channel has an inbound parser and an outbound reply.", palette: p) {
+                HStack(spacing: 8) {
+                    if model.channelGatewayPort > 0 {
+                        Badge("listening :\(model.channelGatewayPort)", color: p.ok)
+                        GhostButton("Stop", symbol: "stop.fill", palette: p) { model.stopChannelGateway() }
+                    } else {
+                        GhostButton("Start gateway", symbol: "play.fill", palette: p) { model.startChannelGateway() }
+                    }
+                }
+            }
             Rectangle().fill(p.border).frame(height: 1)
             ScrollContainer {
                 VStack(alignment: .leading, spacing: 18) {
+                    gatewaySection
                     capabilitySection("Channels", CapabilityMap.channels)
                     capabilitySection("MCP and terminal backends", CapabilityMap.connections)
                 }
                 .padding(26)
+            }
+        }
+    }
+
+    private var gatewaySection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Local gateway").font(ArteryFont.label(10)).foregroundStyle(p.dim).tracking(0.8)
+            Card(p, padding: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if model.channelGatewayPort > 0 {
+                        Text("POST http://127.0.0.1:\(model.channelGatewayPort)/inbound/<channel>")
+                            .font(ArteryFont.mono(11)).foregroundStyle(p.text).textSelection(.enabled)
+                        Text("GET /health reports each channel and whether its credential is set.")
+                            .font(ArteryFont.body(11)).foregroundStyle(p.dim)
+                        ForEach(model.channelGatewayLog.prefix(5), id: \.self) { line in
+                            Text(line).font(ArteryFont.mono(10.5)).foregroundStyle(p.dim)
+                        }
+                    } else {
+                        Text("Not running. Start the gateway to accept provider payloads on 127.0.0.1.")
+                            .font(ArteryFont.body(11.5)).foregroundStyle(p.dim)
+                    }
+                    HStack(spacing: 14) {
+                        ForEach(model.channelCredentialState, id: \.kind) { entry in
+                            HStack(spacing: 5) {
+                                Dot(entry.present ? p.ok : p.faint, size: 6)
+                                Text(entry.kind.title).font(ArteryFont.label(10)).foregroundStyle(p.dim)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -497,11 +537,10 @@ public struct ChannelsView: View {
     }
 
     private func color(_ status: String) -> Color {
-        switch status {
-        case "In app": return p.ok
-        case "Blood backend": return p.info
-        default: return p.faint
-        }
+        if status == "In app" { return p.ok }
+        if status == "Blood backend" { return p.info }
+        if status.hasPrefix("Built") { return p.accent }
+        return p.faint
     }
 }
 

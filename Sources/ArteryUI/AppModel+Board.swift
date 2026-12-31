@@ -103,20 +103,25 @@ public enum CapabilityMap {
     public static let channels: [CapabilityRow] = [
         CapabilityRow(name: "macOS chat", status: "In app", detail: "This app's Chat pane runs trail's session memory against local Ollama.", symbol: "bubble.left.and.bubble.right"),
         CapabilityRow(name: "CLI", status: "Blood backend", detail: "trail, cascade, assay, ligand, blast and blood all run from the terminal.", symbol: "terminal"),
-        CapabilityRow(name: "Telegram", status: "Deferred", detail: "No Blood gateway yet. The Worker queue can run jobs but has no inbound bot.", symbol: "paperplane"),
-        CapabilityRow(name: "Discord", status: "Deferred", detail: "No Blood gateway yet.", symbol: "message"),
-        CapabilityRow(name: "Slack", status: "Deferred", detail: "No Blood gateway yet.", symbol: "number"),
-        CapabilityRow(name: "WhatsApp", status: "Deferred", detail: "No Blood gateway yet.", symbol: "phone.bubble"),
-        CapabilityRow(name: "Signal", status: "Deferred", detail: "No Blood gateway yet.", symbol: "lock.bubble"),
-        CapabilityRow(name: "Email", status: "Deferred", detail: "No inbound mail route in Blood; the blood-jobs Worker has no mail handler.", symbol: "envelope"),
+        CapabilityRow(name: "Local webhook bridge", status: "In app", detail: "POST /inbound/<channel> on 127.0.0.1 routes a provider payload through trail and returns the reply.", symbol: "arrow.triangle.branch"),
+        CapabilityRow(name: "Telegram", status: "Built · needs credential", detail: "Inbound webhook to /inbound/telegram; reply via sendMessage. Set TELEGRAM_BOT_TOKEN.", symbol: "paperplane"),
+        CapabilityRow(name: "Discord", status: "Built · needs credential", detail: "Inbound webhook to /inbound/discord; reply via the channel messages API. Set DISCORD_BOT_TOKEN.", symbol: "message"),
+        CapabilityRow(name: "Slack", status: "Built · needs credential", detail: "Inbound Events payload to /inbound/slack; reply via chat.postMessage. Set SLACK_BOT_TOKEN.", symbol: "number"),
+        CapabilityRow(name: "WhatsApp", status: "Built · needs credential", detail: "Cloud API webhook to /inbound/whatsapp; reply via the messages endpoint. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID.", symbol: "phone.bubble"),
+        CapabilityRow(name: "Signal", status: "Built · needs credential", detail: "Inbound envelope to /inbound/signal; reply via signal-cli send. Set SIGNAL_ACCOUNT (and SIGNAL_CLI if not on PATH).", symbol: "lock.bubble"),
+        CapabilityRow(name: "Email", status: "Built · needs credential", detail: "Inbound JSON or RFC 822 POST to /inbound/email; reply via local sendmail. Set EMAIL_FROM.", symbol: "envelope"),
     ]
 
     public static let connections: [CapabilityRow] = [
+        CapabilityRow(name: "Skills loader", status: "In app", detail: "Reads SKILL.md files (frontmatter + body) from ~/.os3/skills and loads one into the chat prompt.", symbol: "book"),
         CapabilityRow(name: "MCP server", status: "Blood backend", detail: "blood-mcp exposes a Blood MCP server over stdio (pkg/mcp).", symbol: "server.rack"),
-        CapabilityRow(name: "MCP client", status: "Deferred", detail: "trail has no MCP client tool yet, so the app cannot call third-party MCP servers.", symbol: "cable.connector"),
+        CapabilityRow(name: "MCP client", status: "In app", detail: "MCP pane spawns a stdio server, calls initialize, tools/list and tools/call over JSON-RPC.", symbol: "cable.connector"),
         CapabilityRow(name: "Terminal: local", status: "Blood backend", detail: "trail tools and cascade run local commands on this Mac.", symbol: "macbook"),
         CapabilityRow(name: "Terminal: SSH", status: "Blood backend", detail: "A cascade step can run /usr/bin/ssh directly; no separate backend.", symbol: "network"),
-        CapabilityRow(name: "Terminal: Docker / Modal / Daytona / Vercel", status: "Deferred", detail: "No container backend in Blood; the host process is the boundary.", symbol: "shippingbox"),
-        CapabilityRow(name: "Terminal TUI", status: "Blood backend", detail: "trail console is a self-contained HTML timeline with j/k navigation; a full-screen TUI is deferred.", symbol: "keyboard"),
+        CapabilityRow(name: "Terminal: Docker", status: "In app", detail: "Sandboxes pane builds docker run --rm -i --network none <image> sh -lc <command>; needs the docker CLI.", symbol: "shippingbox"),
+        CapabilityRow(name: "Terminal: Modal", status: "Built · needs credential", detail: "Sandboxes pane runs a generated modal sandbox script; needs the modal CLI, MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.", symbol: "cloud"),
+        CapabilityRow(name: "Terminal: Daytona", status: "Built · needs credential", detail: "Sandboxes pane POSTs to the Daytona toolbox process/execute endpoint; needs DAYTONA_API_KEY and DAYTONA_SANDBOX_ID.", symbol: "bolt.horizontal.cloud"),
+        CapabilityRow(name: "Terminal: Vercel Sandbox", status: "Built · needs credential", detail: "Sandboxes pane POSTs to the Vercel Sandbox cmd endpoint; needs VERCEL_TOKEN and VERCEL_SANDBOX_NAME.", symbol: "triangle"),
+        CapabilityRow(name: "Terminal TUI", status: "Blood backend", detail: "trail console is a self-contained HTML timeline with j/k navigation.", symbol: "keyboard"),
     ]
 }

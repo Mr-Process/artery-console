@@ -296,12 +296,14 @@ final class IntegrationTests: XCTestCase {
         let docs = dir + "/docs.txt"
         try "The artery carries blood.\nThe journal is hash chained.\nThe task runner retries failed steps.\n"
             .write(toFile: docs, atomically: true, encoding: .utf8)
+        // blast takes the full Ollama embed endpoint, not the base URL.
+        let embedEndpoint = (paths.ollamaEndpoint.hasSuffix("/api/embed") ? paths.ollamaEndpoint : paths.ollamaEndpoint + "/api/embed")
         let embed = await ProcessRunner.run(executable: paths.blast,
-                                            arguments: ["embed", dir + "/index.jsonl", "nomic-embed-text:latest", docs, EnginePaths.detect().ollamaEndpoint],
+                                            arguments: ["embed", dir + "/index.jsonl", "nomic-embed-text:latest", docs, embedEndpoint],
                                             timeout: 120)
         try XCTSkipUnless(embed.exitCode == 0, "embedding model unavailable: \(embed.stderr.prefix(160))")
         let search = await ProcessRunner.run(executable: paths.blast,
-                                            arguments: ["search", dir + "/index.jsonl", "nomic-embed-text:latest", "hash chained journal", "2", EnginePaths.detect().ollamaEndpoint],
+                                            arguments: ["search", dir + "/index.jsonl", "nomic-embed-text:latest", "hash chained journal", "2", embedEndpoint],
                                             timeout: 60)
         XCTAssertEqual(search.exitCode, 0, search.stderr)
         XCTAssertTrue(search.stdout.lowercased().contains("journal"), search.stdout)

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs>
+<rect width="1200" height="300" fill="#150a0d"/>
+<circle cx="120" cy="150" r="46" fill="url(#g)"/>
+<path d="M120 122c14 18 22 28 22 40a22 22 0 1 1-44 0c0-12 8-22 22-40z" fill="#fff"/>
+<text x="200" y="142" font-family="Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#fde7ea">Artery</text>
+<text x="200" y="190" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#f0a7b3">Blood agent console for macOS — SwiftUI over trail, cascade, assay, ligand, blast</text>
+<text x="200" y="232" font-family="Menlo, monospace" font-size="16" fill="#9a7a80">v0.2.0 · MIT © NovaTerra Ventures LLC</text>
+</svg>

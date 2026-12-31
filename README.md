@@ -14,7 +14,7 @@ Built for macOS 14+ with Swift 6.4. Local Ollama only — no cloud keys, no acco
 | Target | What it is |
 |---|---|
 | `ArteryCore` | Models, journal/cascade/assay parsers, Ollama client, process runner, engine-path detection |
-| `ArteryUI` | SwiftUI views + `AppModel` actions; sidebar of 16 panes, snapshot-aware controls |
+| `ArteryUI` | SwiftUI views + `AppModel` actions; sidebar of 19 panes, snapshot-aware controls |
 | `Artery` | The app executable (`Artery.app`, hidden title bar, menus, keyboard shortcuts) |
 | `ArterySnapshot` | Offscreen `ImageRenderer` docs renderer, runs the same `RootView` |
 
@@ -33,7 +33,10 @@ The app never embeds an agent loop. Every pane calls a Blood binary or the Worke
 | Subagents | trail `spawn` | child run in its own journal, final hash recorded in the parent |
 | Schedules | blood-jobs Worker | `GET/POST/DELETE /schedules`, cron `*/15` |
 | Board | blood-jobs Worker | uploaded journals with chain verdict and console HTML |
-| Channels | — | capability map: what Blood reaches today, what is deferred |
+| Channels | local webhook gateway | inbound parsers + outbound replies for Telegram, Discord, Slack, WhatsApp, Signal, Email; loopback `POST /inbound/<channel>` |
+| Skills | SkillLoader | `SKILL.md` files from `~/.os3/skills`; search, read, load into the chat prompt |
+| MCP | MCPClient | stdio JSON-RPC client: initialize, tools/list, tools/call |
+| Sandboxes | SandboxPlanner | Docker, Modal, Daytona and Vercel Sandbox adapters with plan + missing setup |
 | Memory | trail session facts | facts file edited beside the active chat session |
 | Config / Logs / Settings | — | config file, app log, engine paths and defaults |
 
@@ -52,8 +55,8 @@ Engine paths default to `~/Dev/active/<engine>/…` and can be overridden with
 
 ## Tests
 
-`swift test --filter ArteryCoreTests` — 13/13 pass (parsers, policy hash pin, real
-trail verify on a fixture).
+`swift test --filter ArteryCoreTests` — 24/24 pass (parsers, policy hash pin, real
+trail verify on a fixture, skills, MCP client, channel gateway, sandbox planners).
 
 `swift test --filter ArteryIntegrationTests` — drives the same `AppModel` actions
 the UI calls against the real Blood binaries and local Ollama
@@ -71,7 +74,7 @@ the UI calls against the real Blood binaries and local Ollama
 | test08SubagentSpawn | pass |
 | test09BoardRunsAndSchedules | pass |
 | test10LigandCitations | pass |
-| test11BlastTokenizerAndEmbeddingSearch | tokenizer + stats pass; embed/search skipped — `nomic-embed-text` not installed in local Ollama |
+| test11BlastTokenizerAndEmbeddingSearch | pass (tokenizer + stats + embed/search via nomic-embed-text:latest) |
 
 See [COVERAGE.md](COVERAGE.md) for the Hermes capability and agentic-gaps checklist.
 
@@ -82,6 +85,10 @@ See [COVERAGE.md](COVERAGE.md) for the Hermes capability and agentic-gaps checkl
 | ![Chat](docs/composer.png) | ![Approvals](docs/approvals.png) | ![Tasks](docs/tasks.png) |
 
 ![Tools](docs/tools.png)
+
+| Skills | MCP | Sandboxes |
+|---|---|---|
+| ![Skills](docs/skills.png) | ![MCP](docs/mcp.png) | ![Sandboxes](docs/sandboxes.png) |
 
 ## License
 

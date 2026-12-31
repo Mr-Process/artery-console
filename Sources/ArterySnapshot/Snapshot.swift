@@ -76,6 +76,53 @@ struct SnapshotMain {
         model.section = .channels
         render(RootView(model: model), name: "channels.png", paletteScheme: dark, dir: dir)
 
+        model.section = .skills
+        model.skills = [
+            Skill(id: "nano-pdf", name: "nano-pdf",
+                  description: "Edit text in existing PDFs via natural-language prompts.",
+                  path: "~/.os3/skills/nano-pdf/SKILL.md",
+                  body: "# nano-pdf\n\nEdit PDFs using natural-language instructions.\n\n## Usage\n\nnano-pdf edit <file.pdf> <page_number> \"<instruction>\"",
+                  requiresBins: ["uv", "pip"]),
+            Skill(id: "github", name: "github",
+                  description: "Work with GitHub issues, pull requests and repositories.",
+                  path: "~/.os3/skills/github/SKILL.md",
+                  body: "Use the gh CLI for issues, pull requests and checks.",
+                  requiresBins: ["gh"]),
+            Skill(id: "ffmpeg", name: "ffmpeg",
+                  description: "Audio/video processing with ffmpeg: convert, extract, compress, trim.",
+                  path: "~/.os3/skills/ffmpeg/SKILL.md",
+                  body: "Translate, convert and trim media with ffmpeg."),
+        ]
+        model.skillsQuery = ""
+        model.selectedSkillID = "nano-pdf"
+        render(RootView(model: model), name: "skills.png", paletteScheme: dark, dir: dir)
+
+        model.section = .mcp
+        model.mcpServers = [
+            MCPServerConfig(name: "filesystem", command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]),
+            MCPServerConfig(name: "blood", command: "blood-mcp", args: ["--stdio"]),
+        ]
+        model.mcpConnectedServer = "filesystem"
+        model.mcpTools = [
+            MCPTool(name: "read_file", description: "Read a file from the allowed directory.",
+                    inputSchema: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"}}}"),
+            MCPTool(name: "list_directory", description: "List a directory.",
+                    inputSchema: "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"}}}"),
+        ]
+        model.mcpSelectedTool = "read_file"
+        model.mcpArguments = "{\"path\":\"/tmp/runbook.md\"}"
+        model.mcpResult = "The scheduler retries a failed step up to three times."
+        model.mcpStatus = "Connected to filesystem · 2 tools"
+        render(RootView(model: model), name: "mcp.png", paletteScheme: dark, dir: dir)
+
+        model.section = .sandboxes
+        model.sandboxBackend = .docker
+        model.sandboxCommand = "echo artery sandbox ok"
+        model.sandboxPlanSummary = "docker run --rm -i --network none alpine:3.20 sh -lc \"echo artery sandbox ok\""
+        model.sandboxMissing = ["docker CLI"]
+        model.sandboxResult = ""
+        render(RootView(model: model), name: "sandboxes.png", paletteScheme: dark, dir: dir)
+
         render(IconView(), name: "icon_1024.png", width: 1024, height: 1024, paletteScheme: dark, dir: dir)
         print("snapshots written to \(dir.path)")
     }

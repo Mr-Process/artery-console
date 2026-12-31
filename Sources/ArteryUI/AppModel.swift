@@ -8,6 +8,7 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
     case chat, sessions, runs, tasks, evals
     case approvals, tools, models, subagents, schedules
     case board, channels, memory
+    case skills, mcp, sandboxes
     case config, logs, settings
 
     public var id: String { rawValue }
@@ -27,6 +28,9 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
         case .board: return "Board"
         case .channels: return "Channels"
         case .memory: return "Memory"
+        case .skills: return "Skills"
+        case .mcp: return "MCP"
+        case .sandboxes: return "Sandboxes"
         case .config: return "Config"
         case .logs: return "Logs"
         case .settings: return "Settings"
@@ -48,6 +52,9 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
         case .board: return "rectangle.stack"
         case .channels: return "antenna.radiowaves.left.and.right"
         case .memory: return "brain"
+        case .skills: return "book"
+        case .mcp: return "cable.connector"
+        case .sandboxes: return "shippingbox"
         case .config: return "doc.badge.gearshape"
         case .logs: return "list.bullet.rectangle"
         case .settings: return "gearshape"
@@ -57,8 +64,8 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
     public var group: String {
         switch self {
         case .chat, .sessions, .runs, .tasks, .evals: return "Work"
-        case .approvals, .tools, .models, .subagents, .schedules: return "Control"
-        case .board, .channels, .memory: return "Connect"
+        case .approvals, .tools, .models, .subagents, .schedules, .skills, .sandboxes: return "Control"
+        case .board, .channels, .memory, .mcp: return "Connect"
         default: return "System"
         }
     }
@@ -247,6 +254,40 @@ public final class AppModel: ObservableObject {
     // Memory
     @Published public var memoryText: String = ""
 
+    // Skills
+    @Published public var skills: [Skill] = []
+    @Published public var skillsQuery: String = ""
+    @Published public var selectedSkillID: String?
+    @Published public var skillsDirectory: String = SkillLoader.defaultDirectory()
+
+    // MCP client
+    @Published public var mcpServers: [MCPServerConfig] = []
+    @Published public var mcpDraftName: String = ""
+    @Published public var mcpDraftCommand: String = ""
+    @Published public var mcpConnectedServer: String = ""
+    @Published public var mcpTools: [MCPTool] = []
+    @Published public var mcpSelectedTool: String = ""
+    @Published public var mcpArguments: String = "{}"
+    @Published public var mcpResult: String = ""
+    @Published public var mcpStatus: String = ""
+    @Published public var mcpBusy = false
+
+    // Sandbox backends
+    @Published public var sandboxBackend: SandboxBackend = .docker
+    @Published public var sandboxCommand: String = "echo artery sandbox ok"
+    @Published public var sandboxPlanSummary: String = ""
+    @Published public var sandboxMissing: [String] = []
+    @Published public var sandboxResult: String = ""
+    @Published public var sandboxBusy = false
+
+    // Channel gateway
+    @Published public var channelGatewayPort: UInt16 = 0
+    @Published public var channelGatewayLog: [String] = []
+
+    var mcpClient: MCPClient?
+    var channelGateway: ChannelGateway?
+
+    // Memory
     var runningTasks: [String: RunningTask] = [:]
     var pollTasks: [String: Task<Void, Never>] = [:]
 

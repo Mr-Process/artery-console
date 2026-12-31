@@ -14,15 +14,15 @@ it and the app exposes it; **Deferred** — not built here, reason given.
 | Agent loop | trail `chat` / `session` / `guard` / `budget`; Chat + Runs panes | In app + Blood backend |
 | Audit / replay | trail hash-chained JSONL, `verify`, `replay`, `console`; Runs detail + Board | In app + Blood backend |
 | Tools (40+ in Hermes) | trail: 8 tools (echo, count, upper, read_file, write_file, list, search, fetch) with schema hashes; Tools pane | Blood backend (narrower set) |
-| Channels | macOS chat + CLI reachable; Channels pane shows the map | In app; Telegram/Discord/Slack/WhatsApp/Signal/Email **Deferred** — no Blood inbound gateway |
+| Channels | Channels pane: local webhook gateway `POST /inbound/<channel>`; parsers + reply builders for all six | **In app** (Telegram/Discord/Slack/WhatsApp/Signal/Email built; outbound needs the channel credential) |
 | Memory | trail session facts JSONL, `--continue`, context trim; Memory + Sessions panes | In app + Blood backend |
-| Skills | no Blood skills loader yet | **Deferred** — no skills runtime in the Blood stack |
+| Skills | `SkillLoader` (SKILL.md frontmatter + body), Skills pane, load into chat prompt | **In app** |
 | Scheduling | blood-jobs Worker cron `*/15`, `/schedules`; Schedules pane | In app + Blood backend |
 | Subagents | trail `spawn` child loop, parent records child hash; Subagents pane | In app + Blood backend |
 | Model routing / fallbacks | local Ollama list + ordered fallback in the model arg (`m1,m2`); Models pane | In app + Blood backend |
 | Guards / approvals | trail `guard` policy, deny-by-default, `approval` record with `schema_hash`; Approvals pane | In app + Blood backend |
-| Terminal backends | local process via trail/cascade; SSH via a cascade step | Blood backend; Docker/Modal/Daytona/Vercel **Deferred** — no container backend in Blood |
-| MCP | blood-mcp server exists; MCP client tool not in trail | MCP client **Deferred** — trail has no MCP client tool |
+| Terminal backends | local process, SSH; Sandboxes pane adapters for Docker, Modal, Daytona, Vercel Sandbox | **In app** (Docker needs the CLI; cloud backends need their env credential) |
+| MCP | blood-mcp server exists; `MCPClient` stdio JSON-RPC client + MCP pane | **In app** |
 | Eval | assay scoring, journal grading, ligand citation check; Evals pane | In app + Blood backend |
 | UI | this macOS app, trail console HTML, gated web console | In app |
 | Portability | static Blood binaries, no runtime deps | Blood backend |
@@ -62,4 +62,4 @@ BH6 subagents (Subagents), BH7 web console (Board), BH8 tools (Tools).
 - No embedded LLM, no ML framework, no keys: every model call goes to local Ollama.
 - No in-process scheduler: cron stays on the blood-jobs Worker.
 - No container sandbox: local process (and SSH via a cascade step) is the boundary.
-- No Telegram/Discord/Slack/WhatsApp/Signal/Email gateway: no Blood inbound handler.
+- Channel replies need the channel credential in the environment (TELEGRAM_BOT_TOKEN, DISCORD_BOT_TOKEN, SLACK_BOT_TOKEN, WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID, SIGNAL_ACCOUNT, EMAIL_FROM); the gateway runs on 127.0.0.1 only.
