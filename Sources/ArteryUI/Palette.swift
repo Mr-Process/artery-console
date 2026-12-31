@@ -391,7 +391,9 @@ public struct EmptyPane: View {
 
     public var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(palette.accent.opacity(0.8))
+            QuietBreath {
+                Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(palette.accent.opacity(0.85))
+            }
             Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(palette.text)
             Text(message).font(ArteryFont.body(12)).foregroundStyle(palette.dim)
                 .multilineTextAlignment(.center).frame(maxWidth: 360)

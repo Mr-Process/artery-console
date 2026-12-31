@@ -123,7 +123,7 @@ struct SnapshotMain {
         model.sandboxResult = "artery sandbox ok"
         render(RootView(model: model), name: "sandboxes.png", paletteScheme: dark, dir: dir)
 
-        render(IconView(), name: "icon_1024.png", width: 1024, height: 1024, paletteScheme: dark, dir: dir)
+        render(ArteryLaunchView(progress: 1), name: "launch.png", width: 900, height: 600, paletteScheme: dark, dir: dir)
         print("snapshots written to \(dir.path)")
     }
 
@@ -180,26 +180,5 @@ struct SnapshotMain {
             CascadeStepRecord(task: "artery-task", step: "verify", attempt: 1, maxAttempts: 1, status: "ok", exitCode: 0, elapsedMs: 3, stdout: "all green", stderr: ""),
         ], output: "result: ok  steps logged: 4", startedAt: Date().addingTimeInterval(-30), elapsed: 0.4,
             logPath: "task-demo.log.jsonl")
-    }
-}
-
-/// The app icon: a crimson drop over obsidian with a pulse through it.
-struct IconView: View {
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 210, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: 0x1A0A10), Color(hex: 0x09080A)], startPoint: .top, endPoint: .bottom))
-            RadialGradient(colors: [Color(hex: 0xFF3B5C, opacity: 0.42), .clear], center: .init(x: 0.5, y: 0.36), startRadius: 10, endRadius: 520)
-            VStack(spacing: 34) {
-                Image(systemName: "drop.fill")
-                    .font(.system(size: 300, weight: .bold))
-                    .foregroundStyle(LinearGradient(colors: [Color(hex: 0xFF5C77), Color(hex: 0xC2123A)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .shadow(color: Color(hex: 0xFF3B5C, opacity: 0.45), radius: 60, y: 20)
-                PulseRule(color: Color(hex: 0xFFB3C0), height: 92).frame(width: 520)
-            }
-        }
-        .frame(width: 1024, height: 1024)
-        .clipShape(RoundedRectangle(cornerRadius: 210, style: .continuous))
-        .padding(44)
     }
 }

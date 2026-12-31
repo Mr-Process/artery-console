@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 — 2026-12-31
+
+The visual layer: logos, a full icon set, and motion.
+
+- **Artery mark** — "the vessel that carries the agent": an open arterial ring
+  with a pulse through its lumen and the agent as a gold droplet leaving the
+  vessel. Dark + light SVGs and 512 PNGs, a 1200×300 banner, and lockups.
+- **Blood mark** — the agentic surface: a droplet whose lumen carries the
+  hash-chained journal (four nodes on a vein). Dark + light SVG/PNG and lockups.
+- **App icon** — 1024 rounded square (824 at 185 radius, mark at 9.375×),
+  dark (`docs/icon_1024.png`, used for `AppIcon.icns`) and light
+  (`docs/icon_light_1024.png`). Menu-bar template at 18 px plus 36 px.
+- **Icon set** — 24 icons: 19 panes (Chat, Sessions, Runs, Tasks, Evals,
+  Approvals, Tools, Models, Subagents, Schedules, Board, Channels, Memory,
+  Config, Logs, Settings, Skills, MCP, Sandboxes) and 5 states (running, done,
+  failed, waiting, timeout). One 24 px grid, 1.75 stroke, round caps, embedded
+  in the app (`IconGlyph`, SF Symbol fallback) and placed in `docs/icons/`.
+- **Motion** — `ArteryMark(live:)` gold comet on the pulse while a run streams;
+  `ArteryLaunchView` draw-in on launch; `.stepReveal` journal reveal;
+  `ChainSeal` rim sweep on a verdict; `QuietBreath` empty state. All respect
+  Reduce Motion, cap at ~30 fps, and never block.
+- **Applied** — sidebar brand and nav use the new mark and icons; tray uses the
+  template glyph; `bundle.sh` builds `AppIcon.icns` from the new icon; docs
+  screenshots regenerated; README + docs/DESIGN.md added.
+- `scripts/design_assets.py`, `scripts/gen_icon_data.py`, `scripts/svg2png.swift`
+  regenerate every asset.
+
 ## 0.3.0 — 2026-12-30
 
 The four agentic-gaps items that stayed deferred are built, and Docker runs.

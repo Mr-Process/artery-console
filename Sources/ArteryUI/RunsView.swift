@@ -114,6 +114,9 @@ public struct RunsView: View {
                     Text(run.records.isEmpty ? "no records" : "\(run.records.count) records")
                         .font(ArteryFont.mono(9.5)).foregroundStyle(p.faint)
                     if let ok = run.chainOK {
+                        IconGlyph(ok ? "state-done" : "state-failed",
+                                  fallback: ok ? "checkmark.seal" : "xmark.seal", size: 10)
+                            .foregroundStyle(ok ? p.ok : p.danger)
                         Text(ok ? "chain ok" : "chain broken").font(ArteryFont.mono(9.5)).foregroundStyle(ok ? p.ok : p.danger)
                     }
                     Spacer()
@@ -375,12 +378,7 @@ public struct RunDetailView: View {
         Card(p, padding: 12) {
             HStack(alignment: .center, spacing: 18) {
                 HStack(spacing: 10) {
-                    ZStack {
-                        Circle().fill((run.verdict?.ok == true ? p.ok : p.dim).opacity(0.15)).frame(width: 32, height: 32)
-                        Image(systemName: run.verdict?.ok == true ? "checkmark.seal.fill" : "seal")
-                            .foregroundStyle(run.verdict?.ok == true ? p.ok : p.dim)
-                            .font(.system(size: 14))
-                    }
+                    ChainSeal(ok: run.verdict.map { $0.ok }, size: 32)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verdictTitle).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(p.text)
                         Text(verdictSub).font(ArteryFont.mono(10)).foregroundStyle(p.dim)
@@ -532,5 +530,6 @@ public struct RunDetailView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { selectedStep = index }
+        .stepReveal(index)
     }
 }

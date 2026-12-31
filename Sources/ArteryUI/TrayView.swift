@@ -21,8 +21,7 @@ public struct TrayCardView: View {
             if let card = model.trayCard {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 11))
+                        IconGlyph("state-failed", fallback: "exclamationmark.triangle.fill", size: 12)
                             .foregroundStyle(p.danger)
                         Text("Newest failed run")
                             .font(ArteryFont.label(10))
@@ -53,7 +52,7 @@ public struct TrayCardView: View {
                 }
             } else {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark.circle")
+                    IconGlyph("state-done", fallback: "checkmark.circle", size: 13)
                         .foregroundStyle(p.ok)
                     Text("No failed runs.")
                         .font(.system(size: 12))

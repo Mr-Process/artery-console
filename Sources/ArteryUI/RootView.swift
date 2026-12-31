@@ -95,12 +95,8 @@ public struct SidebarView: View {
 
     private var brand: some View {
         HStack(alignment: .center, spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(LinearGradient(colors: [p.accent, p.accent.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                Image(systemName: "drop.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
-            }
-            .frame(width: 32, height: 32)
+            ArteryMark(size: 32, live: model.runs.contains { $0.state == .running })
+                .padding(1)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Artery").font(.system(size: 17, weight: .semibold)).foregroundStyle(p.text)
                 Text("Blood agent console").font(ArteryFont.label(10)).foregroundStyle(p.dim)
@@ -120,8 +116,7 @@ public struct SidebarView: View {
             if item == .schedules, model.schedules.isEmpty { Task { await model.refreshSchedules() } }
         } label: {
             HStack(spacing: 9) {
-                Image(systemName: item.symbol)
-                    .font(.system(size: 12, weight: .medium))
+                IconGlyph(item.rawValue, fallback: item.symbol, size: 15)
                     .frame(width: 18)
                     .foregroundStyle(selected ? p.accent : p.dim)
                 Text(item.title)

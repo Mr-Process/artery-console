@@ -1,4 +1,6 @@
-# Artery
+<h1 align="left"><img src="docs/logo/artery-mark.svg" width="44" alt="Artery"> Artery</h1>
+
+<p><img src="docs/logo/artery-lockup.svg" width="420" alt="Artery — Blood agent console"></p>
 
 A native macOS console for the **Blood** agent stack. SwiftUI/AppKit interface, Blood
 binaries as engines: **trail** (agent loop + BLAKE3 hash-chained journal), **cascade**
@@ -14,7 +16,7 @@ Built for macOS 14+ with Swift 6.4. Local Ollama only — no cloud keys, no acco
 | Target | What it is |
 |---|---|
 | `ArteryCore` | Models, journal/cascade/assay parsers, Ollama client, process runner, engine-path detection |
-| `ArteryUI` | SwiftUI views + `AppModel` actions; sidebar of 19 panes, snapshot-aware controls |
+| `ArteryUI` | SwiftUI views + `AppModel` actions; sidebar of 19 panes, snapshot-aware controls, `Design/` (mark geometry, `IconGlyph`, `ChainSeal`, `QuietBreath`, `StepReveal`, launch) |
 | `Artery` | The app executable (`Artery.app`, hidden title bar, menus, keyboard shortcuts) |
 | `ArterySnapshot` | Offscreen `ImageRenderer` docs renderer, runs the same `RootView` |
 
@@ -78,6 +80,25 @@ the UI calls against the real Blood binaries and local Ollama
 | test12DockerSandboxRuns | pass (`docker run --rm -i --network none alpine:3.20 sh -lc "echo artery sandbox ok"` → `artery sandbox ok`) |
 
 See [COVERAGE.md](COVERAGE.md) for the Hermes capability and agentic-gaps checklist.
+
+## Design
+
+The vessel that carries the agent: an open arterial ring, a pulse through its
+lumen, and the agent as a gold droplet leaving the vessel. Dark and light
+variants, a 1024 app icon, an 18 px menu-bar template, and a 24-icon custom set
+(19 panes + 5 tray states) on one 24 px grid at 1.75 stroke.
+
+| Artery mark | Blood surface | App icon | Light icon |
+|---|---|---|---|
+| ![Artery mark](docs/logo/artery-mark.png) | ![Blood mark](docs/logo/blood-mark.png) | ![App icon](docs/icon_1024.png) | ![Light icon](docs/icon_light_1024.png) |
+
+Motion is short and meaningful: a gold comet on the mark while a run is live,
+journal steps revealing as they arrive, the chain seal sweeping when a verdict
+lands, the empty state breathing quietly, and a launch draw-in. All of it is
+still under Reduce Motion. See [docs/DESIGN.md](docs/DESIGN.md) for the mark,
+the full icon set (`docs/icons/`), and the motion table.
+
+![Launch](docs/launch.png)
 
 ## Screenshots
 

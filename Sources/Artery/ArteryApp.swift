@@ -22,10 +22,17 @@ struct ArteryApp: App {
 
     var body: some Scene {
         WindowGroup("Artery") {
-            RootView(model: model)
-                .task {
-                    if !model.bootstrapped { await model.bootstrap() }
+            ZStack {
+                RootView(model: model)
+                    .task {
+                        if !model.bootstrapped { await model.bootstrap() }
+                    }
+                if !model.bootstrapped {
+                    ArteryLaunchView()
+                        .transition(.opacity)
                 }
+            }
+            .animation(.easeOut(duration: 0.3), value: model.bootstrapped)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1440, height: 920)
@@ -33,8 +40,15 @@ struct ArteryApp: App {
             ArteryCommands(model: model)
         }
 
-        MenuBarExtra("Artery", systemImage: model.trayCard == nil ? "waveform.path.ecg" : "exclamationmark.triangle.fill") {
+        MenuBarExtra {
             TrayCardView(model: model)
+        } label: {
+            // 18 pt template glyph from the custom set; SF Symbol fallback.
+            if let img = ArteryGlyph.image(model.trayCard == nil ? "menubar" : "state-failed", pointSize: 18) {
+                Image(nsImage: img).renderingMode(.template)
+            } else {
+                Image(systemName: model.trayCard == nil ? "waveform.path.ecg" : "exclamationmark.triangle.fill")
+            }
         }
         .menuBarExtraStyle(.window)
     }

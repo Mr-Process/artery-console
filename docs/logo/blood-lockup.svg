@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="88" viewBox="0 0 420 88" fill="none" role="img" aria-label="Blood">
+  <defs>
+    <linearGradient id="bdrop" x1="14" y1="8" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A9E"/><stop offset="0.55" stop-color="#FF3B5C"/><stop offset="1" stop-color="#8F1129"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 16.0) scale(1.0)">
+  <path d="M32 5.5 C32 5.5 51 25.2 51 38.4 A19 19 0 0 1 13 38.4 C13 25.2 32 5.5 32 5.5 Z" stroke="url(#bdrop)" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M32 20 V37 M24 44 L29.2 39.2 M34.8 39.2 L40 44" stroke="#F9D9B0" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="32" cy="17.4" r="2.9" fill="#F2B84B"/>
+  <circle cx="32" cy="41" r="3.3" fill="#F2B84B"/>
+  <circle cx="21.2" cy="46.6" r="2.9" fill="#F2B84B"/>
+  <circle cx="42.8" cy="46.6" r="2.9" fill="#F2B84B"/>
+  </g>
+  <text x="78.0" y="40.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.5" fill="#F4EFEA">Blood</text>
+  <text x="79.0" y="62.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" letter-spacing="1.4" fill="#FF7A91">AGENT SURFACE</text>
+</svg>
