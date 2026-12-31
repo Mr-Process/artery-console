@@ -32,6 +32,11 @@ struct ArteryApp: App {
         .commands {
             ArteryCommands(model: model)
         }
+
+        MenuBarExtra("Artery", systemImage: model.trayCard == nil ? "waveform.path.ecg" : "exclamationmark.triangle.fill") {
+            TrayCardView(model: model)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 

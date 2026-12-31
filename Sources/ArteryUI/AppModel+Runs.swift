@@ -80,6 +80,8 @@ public extension AppModel {
 
         let task = RunningTask(executable: paths.trail, arguments: args)
         runningTasks[session.id] = task
+        watchdogs[session.id] = TurnWatchdog(startedAt: session.startedAt,
+                                             progressTimeout: TimeInterval(max(1, watchdogSeconds)))
         startRunPolling(id: session.id, journalPath: target.journal)
         do {
             try task.start { [weak self] result in
@@ -117,8 +119,9 @@ public extension AppModel {
             while !Task.isCancelled {
                 guard let self else { return }
                 self.readRunJournal(id: id, path: journalPath)
-                try? await Task.sleep(nanoseconds: 150_000_000)
                 if let run = self.runs.first(where: { $0.id == id }), run.state != .running { break }
+                self.tickWatchdog(id: id)
+                try? await Task.sleep(nanoseconds: 150_000_000)
             }
         }
     }
@@ -126,16 +129,43 @@ public extension AppModel {
     func readRunJournal(id: String, path: String) {
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return }
         let records = BloodParse.journal(text)
+        let previous = runs.first(where: { $0.id == id })?.records.count ?? 0
         updateRun(id) { run in
             if run.records.count != records.count { run.records = records }
             if run.state == .running { run.elapsed = Date().timeIntervalSince(run.startedAt) }
         }
+        if records.count > previous { watchdogs[id]?.recordProgress() }
     }
+
+    /// H2: one watchdog tick for a running run. After the progress timeout
+    /// with no new record, escalate once (log), stop the process, and mark the
+    /// run failed with a timeout message instead of letting it hang silently.
+    func tickWatchdog(id: String) {
+        guard var dog = watchdogs[id] else { return }
+        let tick = dog.tick()
+        watchdogs[id] = dog
+        guard tick.escalate else { return }
+        let seconds = Int(tick.silentFor.rounded())
+        log("watchdog", "No progress from run \(URL(fileURLWithPath: id).lastPathComponent) for \(seconds)s — stopping it.", level: "error")
+        runningTasks[id]?.terminate()
+        pollTasks[id]?.cancel()
+        pollTasks[id] = nil
+        runningTasks[id] = nil
+        watchdogs[id] = nil
+        updateRun(id) { run in
+            run.state = .failed
+            run.errorText = "watchdog: no progress for \(seconds)s"
+            run.elapsed = Date().timeIntervalSince(run.startedAt)
+        }
+        refreshTray()
+    }
+
 
     func finishRun(id: String, result: ProcessResult) async {
         pollTasks[id]?.cancel()
         pollTasks[id] = nil
         runningTasks[id] = nil
+        watchdogs[id] = nil
         readRunJournal(id: id, path: runs.first(where: { $0.id == id })?.journalPath ?? "")
         var output = ""
         for line in result.stdout.split(whereSeparator: \.isNewline) {
@@ -145,6 +175,7 @@ public extension AppModel {
             output += (output.isEmpty ? "" : "\n") + s
         }
         let state: RunState = result.exitCode == 0 ? .done : .failed
+        let classification = ExitCodeMap.classify(result.exitCode)
         // Verify before publishing the terminal state, so a caller that waits
         // for `state != .running` always sees the verdict in the same update.
         var verdict: VerifyVerdict?
@@ -153,6 +184,7 @@ public extension AppModel {
         }
         updateRun(id) { run in
             run.state = state
+            run.exitCode = result.exitCode
             run.output = output
             run.errorText = result.exitCode == 0 ? "" : (result.stderr.isEmpty ? "trail exited \(result.exitCode)" : result.stderr)
             run.elapsed = Date().timeIntervalSince(run.startedAt)
@@ -161,8 +193,20 @@ public extension AppModel {
         if state == .done {
             log("run", "Finished · \(verdict?.summary ?? "no verdict") · \(String(format: "%.1f", result.duration))s", level: verdict?.ok == true ? "ok" : "error")
         } else {
-            log("run", "Failed: \(result.stderr.prefix(200))", level: "error")
+            log("run", "Failed (\(classification.label)): \(result.stderr.prefix(200))", level: "error")
         }
+        refreshTray()
+    }
+
+    /// H6: rebuild the newest-failed-run card for the tray. A failed run is
+    /// shown whether or not any other run succeeded.
+    func refreshTray() {
+        let candidates = runs.map { run in
+            TraysCandidate(id: run.id, title: run.title, startedAt: run.startedAt,
+                           failed: run.state == .failed, exitCode: run.exitCode,
+                           journalPath: run.journalPath)
+        }
+        trayCard = RunTray.newestFailed(candidates)
     }
 
     func stopRun(id: String) {

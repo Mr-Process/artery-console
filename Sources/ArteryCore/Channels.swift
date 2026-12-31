@@ -524,8 +524,9 @@ public final class ChannelGateway: @unchecked Sendable {
             if let data = body.data(using: .utf8) { req.httpBody = data }
             for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
             do {
-                let (_, response) = try await URLSession.shared.data(for: req)
-                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                let outcome = try await RetryingHTTP.send(req, policy: RetryPolicy(maxAttempts: 3, baseDelay: 0.5, maxDelay: 8),
+                                                          transport: RetryingHTTP.urlSessionTransport())
+                let code = outcome.status
                 return code >= 200 && code < 300 ? "sent (HTTP \(code))" : "failed (HTTP \(code))"
             } catch {
                 return "failed: \(error.localizedDescription)"

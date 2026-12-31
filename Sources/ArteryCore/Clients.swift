@@ -30,11 +30,13 @@ public struct OllamaClient: Sendable {
         guard let url = URL(string: base + "/api/tags") else { throw ClientError.badURL(base) }
         var req = URLRequest(url: url)
         req.timeoutInterval = 5
-        let (data, response) = try await URLSession.shared.data(for: req)
-        if let http = response as? HTTPURLResponse, http.statusCode >= 400 {
-            throw ClientError.http(http.statusCode, String(decoding: data, as: UTF8.self))
+        // A single local endpoint still backs off on 429 instead of failing at once (H4).
+        let outcome = try await RetryingHTTP.send(req, policy: RetryPolicy(maxAttempts: 3, baseDelay: 0.25, maxDelay: 2),
+                                                  transport: RetryingHTTP.urlSessionTransport())
+        if outcome.status >= 400 {
+            throw ClientError.http(outcome.status, String(decoding: outcome.data, as: UTF8.self))
         }
-        return BloodParse.ollamaModels(data)
+        return BloodParse.ollamaModels(outcome.data)
     }
 }
 

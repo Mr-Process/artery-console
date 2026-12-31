@@ -119,8 +119,8 @@ struct SnapshotMain {
         model.sandboxBackend = .docker
         model.sandboxCommand = "echo artery sandbox ok"
         model.sandboxPlanSummary = "docker run --rm -i --network none alpine:3.20 sh -lc \"echo artery sandbox ok\""
-        model.sandboxMissing = ["docker CLI"]
-        model.sandboxResult = ""
+        model.sandboxMissing = []
+        model.sandboxResult = "artery sandbox ok"
         render(RootView(model: model), name: "sandboxes.png", paletteScheme: dark, dir: dir)
 
         render(IconView(), name: "icon_1024.png", width: 1024, height: 1024, paletteScheme: dark, dir: dir)

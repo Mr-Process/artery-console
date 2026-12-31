@@ -21,7 +21,7 @@ it and the app exposes it; **Deferred** — not built here, reason given.
 | Subagents | trail `spawn` child loop, parent records child hash; Subagents pane | In app + Blood backend |
 | Model routing / fallbacks | local Ollama list + ordered fallback in the model arg (`m1,m2`); Models pane | In app + Blood backend |
 | Guards / approvals | trail `guard` policy, deny-by-default, `approval` record with `schema_hash`; Approvals pane | In app + Blood backend |
-| Terminal backends | local process, SSH; Sandboxes pane adapters for Docker, Modal, Daytona, Vercel Sandbox | **In app** (Docker needs the CLI; cloud backends need their env credential) |
+| Terminal backends | local process, SSH; Sandboxes pane adapters for Docker, Modal, Daytona, Vercel Sandbox | **In app** (Docker runs through Colima on Mr.32; cloud backends need their env credential) |
 | MCP | blood-mcp server exists; `MCPClient` stdio JSON-RPC client + MCP pane | **In app** |
 | Eval | assay scoring, journal grading, ligand citation check; Evals pane | In app + Blood backend |
 | UI | this macOS app, trail console HTML, gated web console | In app |
@@ -38,11 +38,11 @@ BH6 subagents (Subagents), BH7 web console (Board), BH8 tools (Tools).
 | # | Gap | Here | Status |
 |---|---|---|---|
 | H1 | Remembered "Always" approval survives a tool schema change | Approvals pane builds a deny-by-default policy pinned to each tool's `schema_hash`; a changed schema does not match the grant | **In app** (trail `guard`) |
-| H2 | Gateway turn can hang silently | cascade per-step timeout records `timeout`; trail `resume` continues from the last verified step; Runs → Resume | **Blood backend** (heartbeat watchdog **Deferred** — no long-lived gateway in this stack) |
-| H3 | Transient provider failure looks like a real failure at exit code | not modelled in the app | **Deferred** — exit-code mapping is in Hermes' CLI, not exposed by trail |
-| H4 | Single-key endpoint never backs off on 429 | not modelled | **Deferred** — provider retry lives in the model client, not in the app |
+| H2 | Gateway turn can hang silently | `TurnWatchdog` (ArteryCore) heartbeat every 15 s with a 120 s progress timeout; a running turn with no new journal record is escalated once, stopped, and marked failed; trail `resume` continues from the last verified step; Runs → Resume | **In app** (watchdog in the run poller) |
+| H3 | Transient provider failure looks like a real failure at exit code | `ExitCodeMap` classifies 0 / 75 (EX_TEMPFAIL) / 124 (timeout) / 429 as transient-retryable and 126 / 127 / 130 / 137 / 143 as terminal; failed runs and chat turns show the classification, and `retryableCodes(optIn:)` is the opt-in set | **In app** |
+| H4 | Single-key endpoint never backs off on 429 | `RetryingHTTP` backs off exponentially on 429/503 (honouring Retry-After, capped at 30 s), used by the local Ollama client and channel replies — no credential pool required | **In app** |
 | H5 | Background compaction can lose a summary | trail session context trim keeps last 24 per prompt / 200 on disk; Memory pane edits facts | **Blood backend** (no background compaction to lose) |
-| H6 | Routine notifications good-news-only | Schedules pane shows enabled state and cadence from blood-jobs | **Blood backend** (failed-run tray card not built) |
+| H6 | Routine notifications good-news-only | `RunTray.newestFailed` feeds the menu-bar tray card (`TrayCardView`): the newest failed run shows its exit classification and offers Retry when retryable, whether or not a later run succeeded | **In app** |
 | H7 | Profile refresh deletes another account's shared login | no accounts or OAuth in this stack | **Not applicable** |
 | H8 | In-process guards are not boundaries | design keeps approvals journaled and the backend local; boundary stays the OS | **By design** |
 | H9 | Shared-gateway eval has no unified driver | assay is the single eval driver the Evals pane calls | **Blood backend** |
@@ -61,5 +61,5 @@ BH6 subagents (Subagents), BH7 web console (Board), BH8 tools (Tools).
 
 - No embedded LLM, no ML framework, no keys: every model call goes to local Ollama.
 - No in-process scheduler: cron stays on the blood-jobs Worker.
-- No container sandbox: local process (and SSH via a cascade step) is the boundary.
+- Container isolation is available through the Docker adapter (Colima VM on Mr.32); local process (and SSH via a cascade step) remains the default boundary.
 - Channel replies need the channel credential in the environment (TELEGRAM_BOT_TOKEN, DISCORD_BOT_TOKEN, SLACK_BOT_TOKEN, WHATSAPP_TOKEN + WHATSAPP_PHONE_NUMBER_ID, SIGNAL_ACCOUNT, EMAIL_FROM); the gateway runs on 127.0.0.1 only.

@@ -116,8 +116,10 @@ public extension AppModel {
                 self.log("chat", "Turn complete · \(String(format: "%.1f", result.duration))s · \(model)")
             } else {
                 let err = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-                self.chatMessages.append(ChatMessage(role: "note", text: "trail session failed: \(err.isEmpty ? "exit \(result.exitCode)" : String(err.prefix(300)))", date: Date()))
-                self.log("chat", "trail session failed · exit \(result.exitCode)", level: "error")
+                let cls = ExitCodeMap.classify(result.exitCode)
+                let retry = cls.retryable ? " — retryable" : ""
+                self.chatMessages.append(ChatMessage(role: "note", text: "trail session failed (\(cls.label)\(retry)): \(err.isEmpty ? "exit \(result.exitCode)" : String(err.prefix(300)))", date: Date()))
+                self.log("chat", "trail session failed · \(cls.label)\(retry)", level: "error")
             }
             self.loadChatSessions()
             _ = path

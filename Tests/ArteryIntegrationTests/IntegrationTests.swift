@@ -308,4 +308,12 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(search.exitCode, 0, search.stderr)
         XCTAssertTrue(search.stdout.lowercased().contains("journal"), search.stdout)
     }
+
+    // 12 — the real Docker sandbox adapter: plan, then run a command in a container
+    func test12DockerSandboxRuns() async throws {
+        let plan = SandboxPlanner.plan(backend: .docker, command: "echo artery sandbox ok")
+        try XCTSkipUnless(plan.ready, "docker CLI not installed: \(plan.missing)")
+        let receipt = await SandboxPlanner.execute(plan, timeout: 180)
+        XCTAssertTrue(receipt.contains("artery sandbox ok"), receipt)
+    }
 }

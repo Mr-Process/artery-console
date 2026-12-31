@@ -95,6 +95,8 @@ public struct RunSession: Identifiable, Hashable {
     public var journalPath: String
     public var elapsed: TimeInterval
     public var consolePath: String?
+    /// Process exit code when the run finished as a subprocess (H3).
+    public var exitCode: Int32?
 
     public init(prompt: String, model: String, startedAt: Date = Date(), state: RunState = .running,
                 records: [JournalRecord] = [], verdict: VerifyVerdict? = nil, output: String = "",
@@ -125,6 +127,11 @@ public struct RunSession: Identifiable, Hashable {
     public var totalTokens: Int { records.compactMap(\.tokens).reduce(0, +) }
 
     public var chainOK: Bool? { verdict?.ok }
+
+    /// Exit classification for a finished run (H3); nil while it runs.
+    public var exitClassification: ExitClassification? {
+        exitCode.map { ExitCodeMap.classify($0) }
+    }
 
     public var finalAnswer: String {
         if !output.isEmpty { return output }
@@ -284,12 +291,20 @@ public final class AppModel: ObservableObject {
     @Published public var channelGatewayPort: UInt16 = 0
     @Published public var channelGatewayLog: [String] = []
 
+    // H2: heartbeat watchdog. A run with no new journal record for this many
+    // seconds is escalated once and stopped.
+    @Published public var watchdogSeconds: Int = 120
+
+    // H6: newest failed run, for the tray card.
+    @Published public var trayCard: FailedRunCard?
+
     var mcpClient: MCPClient?
     var channelGateway: ChannelGateway?
 
     // Memory
     var runningTasks: [String: RunningTask] = [:]
     var pollTasks: [String: Task<Void, Never>] = [:]
+    var watchdogs: [String: TurnWatchdog] = [:]
 
     public let configURL: URL
     public let supportDirectory: URL

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0 — 2026-12-30
+
+The four agentic-gaps items that stayed deferred are built, and Docker runs.
+
+- **H2 heartbeat watchdog** — `TurnWatchdog` (ArteryCore) counts heartbeats and
+  watches progress. A running turn with no new journal record for 120 s is
+  escalated once, its process is stopped, and the run is marked failed with a
+  timeout message. The polling loop in `AppModel+Runs` drives it.
+- **H3 exit-code mapping** — `ExitCodeMap` classifies exit codes: 0 success,
+  75 (EX_TEMPFAIL), 124 (timeout) and 429 are transient and retryable; 126,
+  127, 130, 137, 143 and other signals are terminal. Failed runs carry their
+  exit code and classification; chat failures show `exit N · transient (retryable)`.
+- **H4 429 backoff** — `RetryingHTTP` with `RetryPolicy` retries 429/503 with
+  exponential backoff (honouring Retry-After, capped), for a single-key
+  endpoint with no credential pool. Used by the local Ollama client and the
+  channel reply senders.
+- **H6 failed-run tray card** — `RunTray.newestFailed` picks the newest failed
+  run and `TrayCardView` shows it in a menu-bar extra with its classification
+  and a Retry action when retryable.
+- **Docker sandbox** — Docker is installed on Mr.32 (Homebrew docker,
+  docker-compose, docker-buildx; Colima 0.10.3 VM with the daemon). The
+  Sandboxes Docker adapter now runs: `docker run --rm -i --network none
+  alpine:3.20 sh -lc "echo artery sandbox ok"` returns `artery sandbox ok`.
+- New `ResilienceTests` (10) in ArteryCoreTests; new integration test 12
+  (Docker sandbox). ArteryCoreTests 34/34; integration tests 12/12.
+
 ## 0.2.0 — 2026-12-30
 
 Hermes coverage completed. The four capabilities that 0.1.0 left deferred now ship.

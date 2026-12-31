@@ -36,7 +36,7 @@ The app never embeds an agent loop. Every pane calls a Blood binary or the Worke
 | Channels | local webhook gateway | inbound parsers + outbound replies for Telegram, Discord, Slack, WhatsApp, Signal, Email; loopback `POST /inbound/<channel>` |
 | Skills | SkillLoader | `SKILL.md` files from `~/.os3/skills`; search, read, load into the chat prompt |
 | MCP | MCPClient | stdio JSON-RPC client: initialize, tools/list, tools/call |
-| Sandboxes | SandboxPlanner | Docker, Modal, Daytona and Vercel Sandbox adapters with plan + missing setup |
+| Sandboxes | SandboxPlanner | Docker (Colima on Mr.32), Modal, Daytona and Vercel Sandbox adapters with plan + missing setup |
 | Memory | trail session facts | facts file edited beside the active chat session |
 | Config / Logs / Settings | — | config file, app log, engine paths and defaults |
 
@@ -55,7 +55,7 @@ Engine paths default to `~/Dev/active/<engine>/…` and can be overridden with
 
 ## Tests
 
-`swift test --filter ArteryCoreTests` — 24/24 pass (parsers, policy hash pin, real
+`swift test --filter ArteryCoreTests` — 34/34 pass (parsers, policy hash pin, real
 trail verify on a fixture, skills, MCP client, channel gateway, sandbox planners).
 
 `swift test --filter ArteryIntegrationTests` — drives the same `AppModel` actions
@@ -75,6 +75,7 @@ the UI calls against the real Blood binaries and local Ollama
 | test09BoardRunsAndSchedules | pass |
 | test10LigandCitations | pass |
 | test11BlastTokenizerAndEmbeddingSearch | pass (tokenizer + stats + embed/search via nomic-embed-text:latest) |
+| test12DockerSandboxRuns | pass (`docker run --rm -i --network none alpine:3.20 sh -lc "echo artery sandbox ok"` → `artery sandbox ok`) |
 
 See [COVERAGE.md](COVERAGE.md) for the Hermes capability and agentic-gaps checklist.
 

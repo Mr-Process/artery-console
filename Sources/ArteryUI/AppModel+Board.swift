@@ -118,10 +118,14 @@ public enum CapabilityMap {
         CapabilityRow(name: "MCP client", status: "In app", detail: "MCP pane spawns a stdio server, calls initialize, tools/list and tools/call over JSON-RPC.", symbol: "cable.connector"),
         CapabilityRow(name: "Terminal: local", status: "Blood backend", detail: "trail tools and cascade run local commands on this Mac.", symbol: "macbook"),
         CapabilityRow(name: "Terminal: SSH", status: "Blood backend", detail: "A cascade step can run /usr/bin/ssh directly; no separate backend.", symbol: "network"),
-        CapabilityRow(name: "Terminal: Docker", status: "In app", detail: "Sandboxes pane builds docker run --rm -i --network none <image> sh -lc <command>; needs the docker CLI.", symbol: "shippingbox"),
+        CapabilityRow(name: "Terminal: Docker", status: "In app", detail: "Sandboxes pane builds docker run --rm -i --network none <image> sh -lc <command>; runs through Colima on this Mac.", symbol: "shippingbox"),
         CapabilityRow(name: "Terminal: Modal", status: "Built · needs credential", detail: "Sandboxes pane runs a generated modal sandbox script; needs the modal CLI, MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.", symbol: "cloud"),
         CapabilityRow(name: "Terminal: Daytona", status: "Built · needs credential", detail: "Sandboxes pane POSTs to the Daytona toolbox process/execute endpoint; needs DAYTONA_API_KEY and DAYTONA_SANDBOX_ID.", symbol: "bolt.horizontal.cloud"),
         CapabilityRow(name: "Terminal: Vercel Sandbox", status: "Built · needs credential", detail: "Sandboxes pane POSTs to the Vercel Sandbox cmd endpoint; needs VERCEL_TOKEN and VERCEL_SANDBOX_NAME.", symbol: "triangle"),
         CapabilityRow(name: "Terminal TUI", status: "Blood backend", detail: "trail console is a self-contained HTML timeline with j/k navigation.", symbol: "keyboard"),
+        CapabilityRow(name: "Heartbeat watchdog (H2)", status: "In app", detail: "A running turn with no new journal record for 120 s is escalated once, stopped, and marked failed with a timeout message.", symbol: "heart.text.square"),
+        CapabilityRow(name: "Exit-code mapping (H3)", status: "In app", detail: "Finished runs and chat turns classify their exit code: 75/124/429 are transient and retryable; 127/137/143 are terminal.", symbol: "arrow.triangle.branch"),
+        CapabilityRow(name: "429 backoff (H4)", status: "In app", detail: "HTTP calls retry on 429/503 with exponential backoff, honouring Retry-After, including a single-key local Ollama endpoint.", symbol: "clock.arrow.2.circlepath"),
+        CapabilityRow(name: "Failed-run tray card (H6)", status: "In app", detail: "The menu-bar card shows the newest failed run with its exit classification, and offers Retry when it is retryable.", symbol: "menubar.rectangle"),
     ]
 }
